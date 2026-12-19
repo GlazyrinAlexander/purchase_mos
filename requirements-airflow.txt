@@ -1,0 +1,6 @@
+astronomer-cosmos>=1.5
+dbt-core~=1.9.0
+dbt-postgres~=1.9.0
+dbt-clickhouse~=1.9.0
+clickhouse-connect>=0.7
+psycopg2-binary>=2.9

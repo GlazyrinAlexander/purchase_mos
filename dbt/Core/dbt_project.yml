@@ -1,0 +1,35 @@
+name: purchase_mos_core
+version: '1.0.0'
+config-version: 2
+
+profile: purchase_mos_core
+
+model-paths: ["models"]
+seed-paths: ["seeds"]
+test-paths: ["tests"]
+macro-paths: ["macros"]
+snapshot-paths: ["snapshots"]
+analysis-paths: ["analyses"]
+
+target-path: "target"
+clean-targets:
+  - "target"
+  - "dbt_packages"
+
+require-dbt-version: [">=1.12.0", "<1.13.0"]
+
+flags:
+  send_anonymous_usage_stats: false
+
+models:
+  purchase_mos_core:
+    +materialized: view
+    staging:
+      +schema: staging
+      +materialized: view
+    intermediate:
+      +schema: intermediate
+      +materialized: view
+    marts:
+      +schema: marts
+      +materialized: table
