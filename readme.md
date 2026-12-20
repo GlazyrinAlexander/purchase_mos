@@ -21,3 +21,4 @@
 ---
 
 ## Архитектура
+«Архитектурное решение: volume маппим на /var/lib/postgresql (а не на /var/lib/postgresql/data), так как в PostgreSQL 18+ это стандартная структура для совместимости с pg_upgrade --link.»
