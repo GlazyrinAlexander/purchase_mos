@@ -1,0 +1,12 @@
+* text=auto
+
+*.lock text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+*.sql text eol=lf
+*.py text eol=lf
+*.env.example text eol=lf
+
+*.parquet binary
+*.png binary
+*.jpg binary
