@@ -11,10 +11,10 @@
 *.toml     text eol=lf
 *.json     text eol=lf
 *.env*     text eol=lf
+*.lock     text eol=lf
 
 # Бинарные файлы — не трогать
 *.parquet  binary
 *.png      binary
 *.jpg      binary
 *.zip      binary
-*.lock     binary
