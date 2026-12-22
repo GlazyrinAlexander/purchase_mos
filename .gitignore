@@ -6,6 +6,7 @@ Lib/
 Scripts/
 Include/
 pyvenv.cfg
+Документы/
 
 # ===== Секреты (шаблон разрешаем) =====
 .env
