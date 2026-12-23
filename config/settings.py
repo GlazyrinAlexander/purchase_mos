@@ -52,7 +52,7 @@ class Settings(BaseSettings):
     hf_home: str = "./data/hf_cache"
     env: str = "dev"
     log_level: str = "INFO"
-    data_dir: Path = PROJECT_ROOT / "data"
+    data_dir: str = "./data"
 
     @property
     def data_path(self) -> Path:
