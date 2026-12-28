@@ -1,0 +1,16 @@
+-- Инкрементальность — на позициях, где объём 15,4 млн и выигрыш виден.
+-- прогон дважды → count(*) не меняется. Это и есть идемпотентность.
+{{ config(
+    materialized='incremental',
+    unique_key='position_sk',
+    incremental_strategy='delete+insert',
+    on_schema_change='sync_all_columns'
+) }}
+
+select * from {{ ref('stg_contract_positions') }}
+{% if is_incremental() %}
+where contract_id in (
+    select contract_id from {{ ref('stg_contracts') }}
+    where _ingested_at > (select coalesce(max(_ingested_at), '1900-01-01') from {{ this }})
+)
+{% endif %}

@@ -1,0 +1,7 @@
+Бенчмарк скорости, запускаете с \timing
+-- A: скан 3,67 млн строк с агрегацией на лету
+select conclusion_month, law, status, count(*), sum(cost)
+from {{ ref('stg_contracts') }} group by 1,2,3;
+
+-- B: чтение готового предагрегата
+select * from {{ ref('agg_contract_monthly') }};

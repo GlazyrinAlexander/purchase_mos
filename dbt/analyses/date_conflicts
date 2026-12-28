@@ -1,0 +1,13 @@
+-- Сверка каналов, ловит расхождение релизов API и bulk — прямой результат version drift.
+select
+    count(*)                                                   as contracts,
+    count(k.contract_id)                                        as with_keys,
+    round(100.0*count(k.contract_id)/count(*), 2)               as coverage_pct,
+    count(*) filter (where k.contract_id is null)               as missing_keys,
+    count(*) filter (where k.conclusion_date <> c.conclusion_date) as date_conflicts,
+    count(*) filter (where s.supplier_id is null and k.supplier_id is not null) as supplier_unresolved,
+    count(*) filter (where cu.customer_id is null and k.customer_id is not null) as customer_unresolved
+from {{ ref('stg_contracts') }} c
+left join {{ ref('stg_contract_party_keys') }} k using (contract_id)
+left join {{ ref('stg_suppliers') }} s on s.supplier_id = k.supplier_id
+left join {{ ref('stg_customers') }} cu on cu.customer_id = k.customer_id
