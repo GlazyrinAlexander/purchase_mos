@@ -39,7 +39,7 @@ def main() -> None:
 
     base = settings.data_dir / "parquet"
     cpath = base / str(args.dataset) / str(args.id_file) / "contracts.parquet"
-    ppath = base / str(args.dataset) / str(args.id_file) / "positions.parquet"
+    ppath = base / str(args.dataset) / str(args.id_file) / "contract_positions.parquet"
 
     for p in (cpath, ppath):
         if p.exists():

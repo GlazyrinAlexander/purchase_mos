@@ -17,7 +17,6 @@ pyvenv.cfg
 # ===== Данные и артефакты =====
 data/
 *.parquet
-*.csv
 *.xlsx
 *.duckdb
 *.db
