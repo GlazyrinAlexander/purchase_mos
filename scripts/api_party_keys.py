@@ -6,6 +6,7 @@ from ingestion.api import party_keys
 from ingestion.common.paths import ROOT
 
 ap = argparse.ArgumentParser()
+ap.add_argument("--recreate", action="store_true")
 ap.add_argument("--dataset", type=int, default=64018)
 ap.add_argument("--id-file", type=int, required=True)
 ap.add_argument("--plan", default=None)
@@ -30,7 +31,7 @@ elif a.load:
     from ingestion.common.pg import load_parquet
     from ingestion.common.paths import PARQUET
     p = PARQUET / str(a.dataset) / str(a.id_file) / "party_keys.parquet"
-    print(json.dumps(load_parquet(p, "contract_party_keys", recreate=True),
+    print(json.dumps(load_parquet(p, "contract_party_keys", recreate=a.recreate),
                      ensure_ascii=False))
 else:
     print(json.dumps(party_keys.run(a.dataset, a.id_file, plan,

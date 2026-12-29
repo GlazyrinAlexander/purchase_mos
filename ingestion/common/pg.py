@@ -67,7 +67,9 @@ def existing_columns(cur, schema: str, table: str) -> set[str]:
 
 
 def load_parquet(path: Path, table: str, mode: str = "replace",
-                 recreate: bool = False, batch: int = 20_000) -> dict:
+                 recreate: bool = False, batch: int = 20_000,
+                 indexes: list[str] | None = None,
+                 analyze: bool = True) -> dict:
     """Parquet -> raw.<table>. Схема выводится из Arrow. Одна транзакция."""
     if not path.exists():
         raise FileNotFoundError(f"Нет Parquet: {path}")
@@ -114,6 +116,16 @@ def load_parquet(path: Path, table: str, mode: str = "replace",
                 total += rb.num_rows
                 print(f"\r   {table}: {total:,}", end="", flush=True)
         conn.commit()
+
+        # индексы и статистика — вне транзакции COPY, чтобы не держать блокировку
+        if indexes or analyze:
+            conn.autocommit = True
+            with conn.cursor() as cur:
+                for ddl in (indexes or []):
+                    cur.execute(ddl)
+                if analyze:
+                    cur.execute(f"ANALYZE {schema_name}.{table}")
+            conn.autocommit = False
         print()
         with conn.cursor() as cur:
             cur.execute(f"SELECT count(*) FROM {schema_name}.{table}")

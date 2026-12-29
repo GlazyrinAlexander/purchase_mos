@@ -96,10 +96,10 @@ def main() -> None:
 
     print("\n=== ПО ГОДАМ ===")
     years = pc.year(t["conclusion_date"])
-    grouped = (pa.Table.from_arrays([years], names=["yr"])
-               .group_by("yr").aggregate([("yr", "count_all")]))
-    for row in grouped.sort_by([("yr", "ascending")]).to_pylist():
-        print(f"   {row['yr']}: {row['yr_count_all']:,}")
+    vc = pc.value_counts(years).to_pylist()
+    for item in sorted(vc, key=lambda r: (r["values"] is None, r["values"])):
+        label = item["values"] if item["values"] is not None else "NULL"
+        print(f"   {label}: {item['counts']:,}")
 
     out = ROOT / "data" / "reports" / f"party_keys_qc_{args.id_file}.json"
     out.parent.mkdir(parents=True, exist_ok=True)

@@ -24,6 +24,12 @@ DATASETS: dict[int, dict] = {
             "EIS registry number":                  ("reg_number_eis", "text"),
             "Contract/agreement price in rubles":   ("cost", "money"),
             "Contract/agreement status":            ("status", "text"),   # ← ИСПРАВЛЕНО: было потеряно
+            "indexes": [
+            "create unique index if not exists ux_contracts_id "
+            "on raw.contracts (contract_id)",
+            "create index if not exists ix_contracts_conclusion_date "
+            "on raw.contracts (conclusion_date)",
+            ],
         },
         "nested": {
             "source_column": "Contract positions",
