@@ -70,7 +70,7 @@ def load_parquet(path: Path, table: str, mode: str = "replace",
                  recreate: bool = False, batch: int = 20_000,
                  indexes: list[str] | None = None,
                  analyze: bool = True) -> dict:
-    """Parquet -> raw.<table>. Схема выводится из Arrow. Одна транзакция."""
+    """Parquet -> raw.<table>. Схема из Arrow. Индексы и ANALYZE после COMMIT."""
     if not path.exists():
         raise FileNotFoundError(f"Нет Parquet: {path}")
 
@@ -95,7 +95,7 @@ def load_parquet(path: Path, table: str, mode: str = "replace",
                         f"Схема {schema_name}.{table} не совпадает.\n"
                         f"  есть:      {sorted(have)}\n"
                         f"  ожидается: {sorted(expected)}\n"
-                        f"Пересоздать: --recreate (удалит зависимые view)")
+                        f"Пересоздать: --recreate")
                 cur.execute(f"DROP TABLE IF EXISTS {schema_name}.{table} CASCADE")
             cur.execute(f'CREATE TABLE IF NOT EXISTS {schema_name}.{table} '
                         f'(\n    {ddl},\n    "_ingested_at" timestamptz\n)')
@@ -116,17 +116,24 @@ def load_parquet(path: Path, table: str, mode: str = "replace",
                 total += rb.num_rows
                 print(f"\r   {table}: {total:,}", end="", flush=True)
         conn.commit()
+        print()
 
-        # индексы и статистика — вне транзакции COPY, чтобы не держать блокировку
+        # Индексы строим ПОСЛЕ загрузки данных — так дешевле, чем при вставке.
+        # ANALYZE обязателен: без него планировщик не знает статистики.
+        index_names: list[str] = []
         if indexes or analyze:
             conn.autocommit = True
             with conn.cursor() as cur:
-                for ddl in (indexes or []):
-                    cur.execute(ddl)
+                for ddl_stmt in (indexes or []):
+                    cur.execute(ddl_stmt)
+                    m = re.search(r"index\s+(?:if\s+not\s+exists\s+)?(\w+)",
+                                  ddl_stmt, re.I)
+                    if m:
+                        index_names.append(m.group(1))
                 if analyze:
                     cur.execute(f"ANALYZE {schema_name}.{table}")
             conn.autocommit = False
-        print()
+
         with conn.cursor() as cur:
             cur.execute(f"SELECT count(*) FROM {schema_name}.{table}")
             n = cur.fetchone()[0]
@@ -134,7 +141,8 @@ def load_parquet(path: Path, table: str, mode: str = "replace",
                         (f"{schema_name}.{table}",))
             size = cur.fetchone()[0]
         return {"table": f"{schema_name}.{table}", "copied": total,
-                "rows": n, "size": size}
+                "rows": n, "size": size,
+                "indexes": index_names, "analyzed": analyze}
     except Exception:
         conn.rollback()
         print("\n❌ ROLLBACK — данные не изменены")

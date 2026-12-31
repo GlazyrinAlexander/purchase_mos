@@ -18,11 +18,14 @@ def load_dataset(dataset: int, id_file: int, mode: str = "replace",
     if nested:
         targets.append((nested["slug"], nested["table"]))
 
+    idx_map = s.get("indexes", {})
+
     results = []
     for slug, table in targets:
         results.append(
             load_parquet(d / f"{slug}.parquet", table,
-                         mode=mode, recreate=recreate, batch=batch)
+                         mode=mode, recreate=recreate, batch=batch,
+                         indexes=idx_map.get(slug))
         )
 
     mark(dataset, id_file, "load",

@@ -6,6 +6,20 @@ DATASETS: dict[int, dict] = {
     64018: {
         "passport": "meta_64018 контракты.csv",
         "slug": "contracts",
+        "indexes": {
+            "contracts": [
+                "create unique index if not exists ix_raw_contracts_id "
+                "on raw.contracts (contract_id)",
+                "create index if not exists ix_raw_contracts_date "
+                "on raw.contracts (conclusion_date)",
+            ],
+            "contract_positions": [
+                "create index if not exists ix_raw_pos_contract "
+                "on raw.contract_positions (contract_id)",
+                "create index if not exists ix_raw_pos_kpgz "
+                "on raw.contract_positions (kpgz_code)",
+            ],
+        },
         "kind": "fact_nested",
         "header_rows": 2,
         "table": "contracts",
@@ -48,6 +62,12 @@ DATASETS: dict[int, dict] = {
     3043: {
         "passport": "meta_3043 поставщики.csv",
         "slug": "suppliers",
+        "indexes": {"suppliers": [
+            "create unique index if not exists ix_raw_suppliers_id "
+            "on raw.suppliers (supplier_id)",
+            "create index if not exists ix_raw_suppliers_inn "
+            "on raw.suppliers (inn)",
+        ]},
         "kind": "dimension",
         "header_rows": 2,
         "table": "suppliers",
@@ -68,6 +88,10 @@ DATASETS: dict[int, dict] = {
     3042: {
         "passport": "meta_3042 заказчики.csv",
         "slug": "customers",
+        "indexes": {"customers": [
+            "create unique index if not exists ix_raw_customers_id "
+            "on raw.customers (customer_id)",
+        ]},
         "kind": "dimension",
         "header_rows": 2,
         "table": "customers",
@@ -88,6 +112,10 @@ DATASETS: dict[int, dict] = {
     2586: {
         "passport": "meta_2586 КГПЗ Классификатор предметов государственного заказа.csv",
         "slug": "kpgz",
+        "indexes": {"kpgz": [
+            "create unique index if not exists ix_raw_kpgz_code "
+            "on raw.kpgz (kpgzcode)",
+        ]},
         "kind": "dimension",
         "header_rows": 2,
         "table": "kpgz",
