@@ -1,0 +1,25 @@
+services:
+  superset:
+    image: apache/superset:master-py312        # ← замените на ваш тег из docker images
+    container_name: superset
+    restart: unless-stopped
+    ports:
+      - "8080:8088"
+    environment:
+      SUPERSET_SECRET_KEY: ${SUPERSET_SECRET_KEY}
+      SUPERSET_CONFIG_PATH: /app/pythonpath/superset_config.py
+    volumes:
+      - ./superset_config.py:/app/pythonpath/superset_config.py:ro
+      - superset_home:/app/superset_home
+    command:
+      - /app/.venv/bin/gunicorn
+      - --bind=0.0.0.0:8088
+      - --workers=1
+      - --worker-class=gthread
+      - --threads=4
+      - --timeout=300
+      - --limit-request-line=0
+      - superset.app:create_app()
+
+volumes:
+  superset_home:
